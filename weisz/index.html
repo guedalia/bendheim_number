@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Weisz Family Birthdays</title>
+<style>
+:root{
+  --bg:#ffffff; --panel:#f7f7f5; --line:#e3e3df; --ink:#1c1c1a; --dim:#6b6b66;
+  --accent:#2f5d8c; --accent-soft:#eaf1f8; --good:#1f7a3d; --bad:#b3261e; --bad-soft:#fbe4e4;
+}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{border-bottom:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;font-weight:600}
+header .he{color:var(--dim);font-size:15px}
+header .right{margin-inline-start:auto;display:flex;gap:10px;align-items:center;color:var(--dim);font-size:14px}
+main{max-width:980px;margin:0 auto;padding:16px}
+button{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;padding:9px 18px}
+input{font:inherit;width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}
+input:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+input.bad{border-color:var(--bad);background:var(--bad-soft)}
+input.empty{background:#fffbea}
+label{display:block;font-size:13px;color:var(--dim);margin:0 0 3px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px;background:var(--bg)}
+#login{max-width:360px;margin:40px auto}
+#login .row{margin-bottom:12px}
+.msg{margin-top:10px;font-size:14px;color:var(--bad)}
+.intro{color:var(--dim);font-size:14px;margin:0 0 14px}
+.fam h2{font-size:16px;margin:0 0 8px;font-weight:600}
+.cols,.person{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,.8fr) minmax(0,.9fr) 52px;gap:8px;align-items:center}
+.cols{font-size:12px;color:var(--dim);padding:0 0 4px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.person{padding:5px 0}
+.person .heb{display:flex;gap:6px;align-items:center}
+.person .sur{color:var(--dim);font-size:14px;white-space:nowrap}
+.person.spouse .heb input{border-style:dashed}
+.st{font-size:13px;text-align:center}
+.st.ok{color:var(--good)} .st.err{color:var(--bad)}
+.tag{font-size:12px;color:var(--dim)}
+.flab{display:none}
+.loading{text-align:center;color:var(--dim);padding:60px 0}
+@media (max-width:700px){
+  .cols{display:none}
+  .person{grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding:10px 0}
+  .person .st{grid-column:1 / -1;text-align:start}
+  .flab{display:block}
+  .person{padding-inline-start:0 !important}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Weisz Family Birthdays</h1><span class="he" dir="rtl">ימי הולדת · משפחת וייס</span>
+  <div class="right" id="acct" style="display:none"><span id="who"></span><button id="out">Sign out</button></div>
+</header>
+<main>
+  <div id="loading" class="loading">Loading…</div>
+  <div id="login" class="card" style="display:none">
+    <form id="loginForm">
+      <div class="row"><label for="em">Username</label><input type="text" id="em" autocomplete="username"></div>
+      <div class="row"><label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password"></div>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+  <div id="app" style="display:none">
+    <p class="intro">Fill in or correct any name or birthday. Each change is saved as soon as you leave the box.
+      Birthday as day.month.year, e.g. 25.1.1950 (or just the year if that is all you know).
+      Hebrew birthday as you write it, e.g. כ״ו כסלו.</p>
+    <div id="list"></div>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPA_URL = 'https://ahomwnlimuxinttwrikr.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFob213bmxpbXV4aW50dHdyaWtyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2NjI5MTUsImV4cCI6MjA4OTIzODkxNX0.B5y9pilGpPM2xxkC30nZfJhUKOPFI8ELSZjbYF5HNeM';
+const LOGIN_DOMAIN = 'guedalia.com';
+const ROOT = 20;
+const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const asEmail = v => { v = (v || '').trim().toLowerCase(); return v && !v.includes('@') ? v + '@' + LOGIN_DOMAIN : v; };
+let BYID = new Map(), KIDS = new Map(), SPOUSES = new Map();
+
+function normBorn(v){
+  v = v.trim();
+  if (!v) return '';
+  if (/^\d{4}$/.test(v)) return v;
+  const m = v.match(/^(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{4})$/);
+  if (!m) return null;
+  const d = +m[1], mo = +m[2], y = +m[3];
+  const dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+  if (y < 1850 || dt > new Date()) return null;
+  return d + '.' + mo + '.' + y;
+}
+
+async function loadAll(){
+  const out = [];
+  for (let i = 0; ; i++){
+    const r = await sb.from('tal_people').select('id,parent_id,spouse_of,name,surname,name_en,born,born_heb,divorced,sort_order')
+      .order('id').range(i * 1000, i * 1000 + 999);
+    if (r.error) throw r.error;
+    out.push(...r.data);
+    if (r.data.length < 1000) return out;
+  }
+}
+
+function index(rows){
+  rows.forEach(p => BYID.set(p.id, p));
+  rows.forEach(p => {
+    if (p.spouse_of != null){
+      if (p.divorced) return;
+      if (!SPOUSES.has(p.spouse_of)) SPOUSES.set(p.spouse_of, []);
+      SPOUSES.get(p.spouse_of).push(p);
+    } else if (p.parent_id != null){
+      if (!KIDS.has(p.parent_id)) KIDS.set(p.parent_id, []);
+      KIDS.get(p.parent_id).push(p);
+    }
+  });
+  const ord = (a, b) => ((a.sort_order || 0) - (b.sort_order || 0)) || a.id - b.id;
+  KIDS.forEach(a => a.sort(ord)); SPOUSES.forEach(a => a.sort(ord));
+}
+
+function row(p, depth, spouse){
+  return '<div class="person' + (spouse ? ' spouse' : '') + '" data-id="' + p.id + '" style="padding-inline-start:' + (depth * 22) + 'px">'
+    + '<div><span class="flab">Hebrew name</span><div class="heb"><input dir="rtl" data-f="name" value="' + esc(p.name) + '">'
+    + (p.surname ? '<span class="sur" dir="rtl">' + esc(p.surname) + '</span>' : '') + '</div>'
+    + (spouse ? '<span class="tag">married in</span>' : '') + '</div>'
+    + '<div><span class="flab">English name</span><input data-f="name_en" value="' + esc(p.name_en) + '"></div>'
+    + '<div><span class="flab">Birthday</span><input data-f="born" inputmode="numeric" placeholder="d.m.yyyy" value="' + esc(p.born) + '"></div>'
+    + '<div><span class="flab">Hebrew birthday</span><input dir="rtl" data-f="born_heb" value="' + esc(p.born_heb) + '"></div>'
+    + '<div class="st"></div></div>';
+}
+
+function block(p, depth){
+  let h = row(p, depth, false);
+  (SPOUSES.get(p.id) || []).forEach(s => h += row(s, depth, true));
+  (KIDS.get(p.id) || []).forEach(k => h += block(k, depth + 1));
+  return h;
+}
+
+const COLS = '<div class="cols"><div>Hebrew name</div><div>English name</div><div>Birthday</div><div>Hebrew birthday</div><div></div></div>';
+
+function render(){
+  const r = BYID.get(ROOT);
+  let h = '<div class="card fam"><h2>Dalia &amp; Velvel · <span dir="rtl">דליה ווולוול</span></h2>' + COLS + row(r, 0, false);
+  (SPOUSES.get(r.id) || []).forEach(s => h += row(s, 0, true));
+  h += '</div>';
+  (KIDS.get(r.id) || []).forEach(k => {
+    const en = k.name_en ? esc(k.name_en.split(' ')[0]) + ' · ' : '';
+    h += '<div class="card fam"><h2>' + en + '<span dir="rtl">' + esc(k.name) + '</span></h2>' + COLS + block(k, 0) + '</div>';
+  });
+  $('list').innerHTML = h;
+  document.querySelectorAll('.person input').forEach(i => {
+    mark(i);
+    i.addEventListener('input', () => mark(i));
+    i.addEventListener('change', () => save(i));
+  });
+}
+
+function mark(i){
+  const f = i.dataset.f;
+  i.classList.toggle('empty', (f === 'born' || f === 'born_heb') && !i.value.trim());
+  if (f === 'born') i.classList.toggle('bad', normBorn(i.value) === null);
+}
+
+async function save(i){
+  const id = +i.closest('.person').dataset.id, f = i.dataset.f, p = BYID.get(id);
+  const st = i.closest('.person').querySelector('.st');
+  let v = i.value.trim();
+  if (f === 'born'){
+    const n = normBorn(v);
+    if (n === null){ st.className = 'st err'; st.textContent = 'check date'; return; }
+    v = n;
+  }
+  if (f === 'name' && !v){ i.value = p.name; st.className = 'st err'; st.textContent = 'name needed'; return; }
+  i.value = v; mark(i);
+  if (v === (p[f] || '')) return;
+  st.className = 'st'; st.textContent = '…';
+  const old = p[f] || '';
+  const r = await sb.from('tal_people').update({[f]: v, updated_at: new Date().toISOString()}).eq('id', id).select('id');
+  if (r.error || !r.data || !r.data.length){ st.className = 'st err'; st.textContent = 'not saved'; return; }
+  p[f] = v;
+  st.className = 'st ok'; st.textContent = '✓ saved';
+  sb.from('tal_log').insert({person_id: id, action: 'edit (birthdays page)', detail: f + ': ' + old + ' → ' + v,
+    who: window.__email || ''}).then(() => {}, () => {});
+}
+
+function visit(){
+  try { if (sessionStorage.getItem('weisz_seen')) return; sessionStorage.setItem('weisz_seen', '1'); } catch (e) {}
+  sb.from('weisz_visits').insert({who: window.__email || '', kind: 'open', device: innerWidth < 768 ? 'mobile' : 'desktop'})
+    .then(() => {}, () => {});
+}
+
+async function start(session){
+  window.__email = session.user.email || '';
+  $('login').style.display = 'none'; $('loading').style.display = '';
+  try { index(await loadAll()); }
+  catch (e){ $('loading').textContent = 'Could not load: ' + (e.message || e); return; }
+  $('loading').style.display = 'none'; $('app').style.display = '';
+  $('acct').style.display = ''; $('who').textContent = window.__email.replace('@' + LOGIN_DOMAIN, '');
+  render(); visit();
+}
+
+$('out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  $('loginMsg').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: asEmail($('em').value), password: $('pw').value });
+  if (error){ $('loginMsg').textContent = 'Wrong username or password.'; return; }
+  const { data: { session } } = await sb.auth.getSession();
+  start(session);
+};
+(async () => {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) start(session);
+  else { $('loading').style.display = 'none'; $('login').style.display = ''; }
+})();
+</script>
+</body>
+</html>
