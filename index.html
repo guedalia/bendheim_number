@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="build" content="87e1734e94">
+<title>Bendheim &mdash; Family Numbers</title>
+<style>
+:root{
+  --bg:#ffffff; --panel:#f7f7f5; --line:#e3e3df; --ink:#1c1c1a; --dim:#6b6b66;
+  --accent:#2f5d8c; --accent-soft:#eaf1f8; --good:#dff3e4; --good-line:#8dc79f;
+  --warn:#fdf1d8; --warn-line:#e0bd6a; --bad:#fbe4e4; --bad-line:#d99a9a;
+  --mono:'SF Mono',Menlo,Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{border-bottom:1px solid var(--line);padding:16px 22px}
+header h1{font-size:19px;margin:0;font-weight:600}
+header .sub{color:var(--dim);font-size:13px;margin-top:2px}
+main{padding:22px;max-width:760px;margin:0 auto}
+h3{font-size:12px;margin:20px 0 8px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.card{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
+label{display:block;font-size:12px;color:var(--dim);margin:0 0 4px}
+input[type=text],input[type=search],input[type=password]{-webkit-appearance:none;appearance:none;width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--bg);color:var(--ink);font-size:18px}
+button{font:inherit;cursor:pointer;border-radius:8px}
+button.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:11px 16px}
+button.big{padding:14px 20px;font-weight:600;background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent)}
+button.big:hover{background:var(--accent);color:#fff}
+.hits{border:1px solid var(--line);border-radius:8px;margin-top:10px;overflow:hidden}
+.hit{padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;gap:12px;align-items:baseline}
+.hit:last-child{border-bottom:0}
+.hit:hover{background:var(--accent-soft)}
+.hit .n{font-family:var(--mono);font-size:12px;color:var(--accent);min-width:118px}
+.hit .m{color:var(--dim);font-size:12px;margin-left:auto;text-align:right}
+.who{font-size:22px;font-weight:700;line-height:1.2}
+.mynum{font-family:var(--mono);font-size:30px;font-weight:700;color:var(--accent);margin:4px 0 2px}
+.dim{color:var(--dim)}
+.mono{font-family:var(--mono)}
+.small{font-size:13px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.chain{list-style:none;padding:0;margin:0}
+.chain li{padding:5px 0;border-bottom:1px dashed var(--line);display:flex;gap:12px;align-items:baseline;font-size:14px}
+.chain li:last-child{border-bottom:0}
+.chain .n{font-family:var(--mono);font-size:12px;color:var(--accent);min-width:124px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:7px 10px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+tr.me td{background:var(--accent-soft);font-weight:600}
+td.mono{width:130px}
+.result{border:1px solid var(--good-line);background:var(--good);border-radius:10px;padding:20px;margin-bottom:18px}
+.result .lab{font-size:13px;color:#3c6b4c}
+.result .big{font-family:var(--mono);font-size:38px;font-weight:700;letter-spacing:-.5px;margin:2px 0 6px;line-height:1.1}
+.note{border-left:3px solid var(--warn-line);background:var(--warn);padding:10px 13px;border-radius:0 8px 8px 0;font-size:13px;margin:10px 0}
+.note.err{border-left-color:var(--bad-line);background:var(--bad)}
+.note.info{border-left-color:var(--accent);background:var(--accent-soft)}
+code{font-family:var(--mono);font-size:13px;background:var(--panel);padding:1px 5px;border-radius:3px}
+ul.plain{margin:6px 0 0;padding-left:20px;font-size:13px}
+footer{margin:34px 0 8px;color:var(--dim);font-size:12.5px;text-align:center;font-style:italic}
+.rel{margin-top:8px;font-size:15px;font-weight:600;color:var(--accent);background:var(--accent-soft);
+     display:inline-block;padding:5px 11px;border-radius:6px}
+.rel.you{background:var(--good);color:#2f6b45}
+.rel.none{background:var(--panel);color:var(--dim);font-weight:400;font-size:13px}
+button.link{background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit;font-size:12px;padding:0 2px}
+.pill{display:inline-block;font-family:var(--mono);font-size:11.5px;background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:1px 5px}
+@media (max-width:430px){
+  main{padding:14px}
+  header{padding:14px 16px}
+  .card{padding:14px;border-radius:8px}
+  .who{font-size:20px}
+  .mynum{font-size:25px;word-break:break-all}
+  .result{padding:15px}
+  .result .big{font-size:30px;word-break:break-all}
+  .btns button{flex:1 1 100%;text-align:center}
+  .hit{flex-wrap:wrap}
+  .hit .n{min-width:104px}
+  .hit .m{width:100%;text-align:left;margin-left:0}
+  .chain li{flex-wrap:wrap}
+  .chain .n{min-width:104px}
+  td{padding:7px 6px;word-break:break-word}
+  td.mono{width:104px}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+<header>
+  <h1 id="title">Family Numbers</h1>
+  <div class="sub" id="counts"></div>
+  <div class="sub" id="you"></div>
+</header>
+<main>
+
+<div id="login" class="card" style="display:none">
+  <form id="loginForm">
+    <label for="em">Username</label>
+    <input type="text" id="em" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <label for="pw" style="margin-top:12px">Password</label>
+    <input type="password" id="pw" autocomplete="current-password">
+    <p><button type="submit" class="big" id="go">Sign in</button></p>
+  </form>
+  <div id="loginMsg" class="small" role="alert"></div>
+</div>
+
+<div id="boot"></div>
+
+<div id="app" style="display:none">
+  <div class="card">
+    <label>Search by name, or by family number like 2.1.2.1</label>
+    <input type="search" id="q" name="family_search" placeholder="Dani Bendheim" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <div id="hits"></div>
+  </div>
+  <div id="out"></div>
+  <div id="person"></div>
+</div>
+
+<footer>All complaints on the Felsenstein numbering convention please address to Max.</footer>
+
+</main>
+<script>
+const SFX = /(S\d?D?|SD|FIL\d?|MIL\d?b?|FL|ML|F\d|M\d)$/;
+const PID_OK = /^\d+(\.\d+)*(S\d?D?|FIL\d?|MIL\d?)?$/;
+let DATA = null, people = [], byPid = new Map(), provisional = [], current = null;
+
+function splitPid(pid){
+  const m = SFX.exec(pid);
+  if (m && m.index > 0) return {core: pid.slice(0, m.index), sfx: m[0]};
+  return {core: pid, sfx: ''};
+}
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function norm(s){
+  return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/[{}"'()\[\].,]/g,' ').replace(/\s+/g,' ').trim();
+}
+
+/* ---- load and check the data file ---- */
+function checkData(d){
+  const problems = [];
+  if (!d || !Array.isArray(d.people)) return ['The data file has no "people" list.'];
+  if (!d.root) problems.push('The data file has no "root" number.');
+  const seen = new Map();
+  d.people.forEach((p, i) => {
+    const where = 'line ' + (i + 1) + ' (' + (p && p.pid ? p.pid : '?') + ')';
+    if (!p || typeof p.pid !== 'string' || !p.pid.trim()) return problems.push(where + ': no "pid".');
+    if (typeof p.name !== 'string' || !p.name.trim()) problems.push(where + ': no "name".');
+    if (p.alt !== undefined && !(typeof p.alt === 'string' ||
+        (Array.isArray(p.alt) && p.alt.every(x => typeof x === 'string'))))
+      problems.push(where + ': "alt" has to be a name in quotes, or a list of them.');
+    if (!PID_OK.test(p.pid)) problems.push(where + ': that number is not a valid shape.');
+    if (seen.has(p.pid)) problems.push(where + ': the number ' + p.pid + ' is already used by ' + seen.get(p.pid) + '.');
+    else seen.set(p.pid, p.name);
+  });
+  for (const p of d.people){
+    if (!p || !p.pid || !seen.has(p.pid)) continue;
+    const sp = splitPid(p.pid);
+    if (sp.sfx){
+      if (!seen.has(sp.core)) problems.push(p.pid + ' (' + p.name + ') hangs off ' + sp.core + ', who is not listed.');
+      continue;
+    }
+    if (sp.core === d.root) continue;
+    const up = sp.core.split('.').slice(0, -1).join('.');
+    if (up && !seen.has(up)) problems.push(p.pid + ' (' + p.name + ') is a child of ' + up + ', who is not listed.');
+  }
+  return problems;
+}
+function boot(d){
+  const problems = checkData(d);
+  const bootEl = document.getElementById('boot');
+  if (problems.length && !d.people) { showLoadHelp(problems); return; }
+  DATA = d;
+  provisional = [];
+  index();
+  document.getElementById('app').style.display = '';
+  document.getElementById('title').textContent = (DATA.root_name || 'Family').replace(/\s*\(.*?\)\s*/g,' ').trim() + ' — Family Numbers';
+  document.getElementById('counts').textContent = (DATA.root_name || '') + ' (' + DATA.root + ') and everyone below him · ' +
+    people.length + ' people';
+  bootEl.innerHTML = problems.length
+    ? '<div class="note err"><b>' + problems.length + ' thing' + (problems.length > 1 ? 's' : '') +
+      ' to fix in family_data.js</b> — the app still works, but these people will not behave correctly:<ul class="plain">' +
+      problems.slice(0, 10).map(x => '<li>' + esc(x) + '</li>').join('') +
+      (problems.length > 10 ? '<li>and ' + (problems.length - 10) + ' more</li>' : '') + '</ul></div>'
+    : '';
+  renderYou();
+  document.getElementById('q').focus();
+}
+function showLoadHelp(problems){
+  document.getElementById('boot').innerHTML =
+    '<div class="card"><h3 style="margin-top:0">The data file did not load</h3>' +
+    '<p class="small">This page reads <code>family_data.js</code>, which has to sit in the same folder. ' +
+    (problems && problems.length ? 'What went wrong: ' + esc(problems.join(' ')) : '') + '</p>' +
+    '<p class="small">You can also point at a file by hand — a <code>family_data.js</code> or a plain <code>.json</code> with the same contents:</p>' +
+    '<input type="file" id="picker" accept=".js,.json,.txt" style="font-size:15px">' +
+    '<div id="pickerMsg"></div></div>';
+  document.getElementById('picker').onchange = e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      let txt = String(r.result).trim();
+      const i = txt.indexOf('{');
+      if (i > 0) txt = txt.slice(i);
+      txt = txt.replace(/;\s*$/, '');
+      try { boot(JSON.parse(txt)); document.getElementById('boot').innerHTML = ''; }
+      catch (err){ document.getElementById('pickerMsg').innerHTML = '<div class="note err">Could not read that file: ' + esc(err.message) + '</div>'; }
+    };
+    r.readAsText(f);
+  };
+}
+
+function index(){
+  people = DATA.people.concat(provisional);
+  byPid = new Map(people.map(p => [p.pid, p]));
+  for (const p of people) if (p.core === undefined) Object.assign(p, splitPid(p.pid));
+}
+
+/* ---- search ---- */
+function search(q, limit){
+  limit = limit || 10;
+  const raw = (q||'').trim();
+  if (!raw) return [];
+  if (/^[.0-9]/.test(raw)){
+    const key = raw.replace(/\s+/g,'').toLowerCase();
+    const hits = people.filter(p => p.pid.toLowerCase().startsWith(key));
+    hits.sort((a,b) => a.pid.length - b.pid.length || a.pid.localeCompare(b.pid));
+    if (hits.length) return hits.slice(0, limit);
+  }
+  const nq = norm(raw).replace(/\[.*?\]/g,'').trim();
+  if (!nq) return [];
+  const toks = nq.split(' ');
+  const scored = [];
+  for (const p of people){
+    // "alt" is a second name — the formal one from the genealogy site. It is matched
+    // here so searching either name finds the person, but it is never displayed.
+    const shown = norm(p.name);
+    const hidden = norm(Array.isArray(p.alt) ? p.alt.join(' ') : p.alt);
+    const hay = hidden ? shown + ' ' + hidden : shown;
+    let s = 0, all = true;
+    for (const t of toks){
+      const i = hay.indexOf(t);
+      if (i < 0){ all = false; break; }
+      s += (i === 0 || hay[i-1] === ' ') ? 3 : 1;
+    }
+    if (!all) continue;
+    if (shown.startsWith(toks[0])) s += 3;
+    else if (hidden && hidden.startsWith(toks[0])) s += 2;
+    if (!p.sfx) s += 1;
+    scored.push([s, p]);
+  }
+  scored.sort((a,b) => b[0]-a[0] || a[1].pid.localeCompare(b[1].pid));
+  return scored.slice(0, limit).map(x => x[1]);
+}
+
+/* ---- the numbering rules ---- */
+function lastSeg(core){ const s = core.split('.'); return s[s.length-1]; }
+function parentCoreOf(core){
+  if (!DATA || core === DATA.root) return '';
+  const s = core.split('.'); s.pop();
+  return s.join('.');
+}
+function childrenOf(core){
+  const re = new RegExp('^' + core.replace(/\./g,'\\.') + '\\.\\d+$');
+  return people.filter(q => !q.sfx && re.test(q.core))
+               .sort((a,b) => (parseInt(lastSeg(a.core),10)||0) - (parseInt(lastSeg(b.core),10)||0));
+}
+function spousesOf(core){
+  return people.filter(q => q.core === core && /^S/.test(q.sfx)).sort((a,b) => a.sfx.localeCompare(b.sfx));
+}
+function lineage(core){
+  const out = []; let c = core; const seen = {};
+  while (c && !seen[c]){
+    seen[c] = 1;
+    out.unshift({core:c, person: byPid.get(c)});
+    if (c === DATA.root) break;
+    const up = parentCoreOf(c); if (!up || up === c) break;
+    c = up;
+  }
+  return out;
+}
+function roleName(sfx){
+  if (/D$/.test(sfx)) return 'former spouse';
+  if (/^S/.test(sfx)) return 'spouse' + (/\d/.test(sfx)? ' (marriage ' + sfx.replace(/\D/g,'') + ')' : '');
+  if (/^(FIL|FL|F\d)/.test(sfx)) return 'father-in-law';
+  if (/^(MIL|ML|M\d)/.test(sfx)) return 'mother-in-law';
+  return sfx;
+}
+function numberForChild(anchorPid){
+  const anchor = byPid.get(anchorPid);
+  if (!anchor) return {error:'That person is not in the data file.'};
+  const blood = byPid.get(anchor.core) || anchor;
+  const kids = childrenOf(blood.core);
+  const notes = [];
+  const pid = blood.core + '.' + (Math.max.apply(null, [0].concat(kids.map(k => parseInt(lastSeg(k.core),10)||0))) + 1);
+  if (anchor.sfx) notes.push('Counted down the blood line through ' + blood.pid + ' (' + blood.name + '), which is how the scheme works.');
+  return {pid, kind:'child', anchor:blood, siblings:kids, notes};
+}
+function numberForSpouse(memberPid){
+  const m = byPid.get(memberPid);
+  if (!m) return {error:'That person is not in the data file.'};
+  if (m.sfx) return {error: m.name + ' married in, so their number already hangs off a blood-line member. Start from that member.'};
+  const all = spousesOf(m.core);
+  const notes = [];
+  let pid;
+  if (!all.length) pid = m.pid + 'S';
+  else {
+    const n = Math.max.apply(null, all.map(s => { const d = /S(\d)/.exec(s.sfx); return d? parseInt(d[1],10) : 1; })) + 1;
+    pid = m.pid + 'S' + n;
+    notes.push('A spouse is already listed (' + all.map(s => s.pid + ' ' + s.name).join('; ') + '), so this marriage is number ' + n + '. The earlier one is usually rewritten as ' + m.pid + 'S1 at the same time, or SD if it ended.');
+  }
+  return {pid, kind:'spouse', anchor:m, siblings:[], notes};
+}
+
+/* ---- who you are, and how anyone is related to you ----
+   A clock-face number IS the path down from the root, so the relationship between two
+   people is arithmetic on their two paths: find the shared ancestor, then count the steps
+   down each side. The data records lineage, not sex, so the wording stays neutral —
+   "your niece or nephew", never a guess between the two. */
+const LS_ME = 'bendheim_me';
+let me = null;
+try { me = localStorage.getItem(LS_ME) || null; } catch(e){ me = null; }
+function setMe(pid){
+  me = pid;
+  try { pid ? localStorage.setItem(LS_ME, pid) : localStorage.removeItem(LS_ME); } catch(e){}
+  renderYou();
+}
+const ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+const TIMES = ['', 'once', 'twice', 'three times', 'four times', 'five times', 'six times', 'seven times'];
+function ordinal(n){ return ORD[n] || (n + 'th'); }
+function removedText(n){ return n === 0 ? '' : ' ' + (TIMES[n] || (n + ' times')) + ' removed'; }
+function greatStep(n, word){
+  // n steps apart: 1 = parent/child, 2 = grandparent/grandchild, 3 = great-grand...
+  if (n === 1) return word;
+  return 'great-'.repeat(n - 2) + 'grand' + word;
+}
+
+// The shape of the blood relationship between two numbers, before any wording.
+function coreRelation(aCore, bCore){
+  if (aCore === bCore) return {kind: 'self'};
+  const a = aCore.split('.'), b = bCore.split('.');
+  let L = 0;
+  while (L < a.length && L < b.length && a[L] === b[L]) L++;
+  if (L === 0) return null;
+  const da = a.length - L, db = b.length - L;
+  if (da === 0) return {kind: 'descendant', steps: db};
+  if (db === 0) return {kind: 'ancestor', steps: da};
+  if (da === 1 && db === 1) return {kind: 'sibling'};
+  if (da === 1) return {kind: 'nephew', steps: db - 1};       // 1 = niece/nephew, 2 = grand-niece
+  if (db === 1) return {kind: 'uncle', steps: da - 1};        // 1 = aunt/uncle, 2 = great-aunt
+  return {kind: 'cousin', degree: Math.min(da, db) - 1, removed: Math.abs(da - db)};
+}
+
+function relWords(r){
+  switch (r.kind){
+    case 'descendant': return greatStep(r.steps, 'child');
+    case 'ancestor':   return greatStep(r.steps, 'parent');
+    case 'sibling':    return 'sibling';
+    case 'nephew':     return (r.steps === 1 ? '' : 'great-'.repeat(r.steps - 2) + 'grand-') + 'niece or nephew';
+    case 'uncle':      return (r.steps === 1 ? '' : 'great-'.repeat(r.steps - 1)) + 'aunt or uncle';
+    case 'cousin':     return ordinal(r.degree) + ' cousin' + removedText(r.removed);
+  }
+  return '';
+}
+
+function relationship(mePid, otherPid){
+  if (!mePid || !otherPid) return '';
+  if (mePid === otherPid) return 'this is you';
+  const A = byPid.get(mePid), B = byPid.get(otherPid);
+  if (!A || !B) return '';
+  const aIn = !!A.sfx, bIn = !!B.sfx;
+  if (A.core === B.core) return aIn && bIn ? 'married to the same person as you' : 'your spouse';
+  const r = coreRelation(A.core, B.core);
+  if (!r || r.kind === 'self') return '';
+  const w = relWords(r);
+  if (!w) return '';
+  if (!aIn && !bIn) return 'your ' + w;                       // both blood
+  if (!aIn && bIn)  return 'married to your ' + w;             // they married into your family
+  // you married in: their descendants are yours too, the rest is by marriage
+  if (r.kind === 'descendant') return (bIn ? 'married to your ' : 'your ') + w;
+  const inLaw = {sibling: 'your sibling-in-law'};
+  if (r.kind === 'ancestor' && r.steps === 1) return bIn ? 'married to your parent-in-law' : 'your parent-in-law';
+  if (inLaw[r.kind]) return bIn ? 'married to ' + inLaw[r.kind] : inLaw[r.kind];
+  return (bIn ? 'married to your spouse’s ' : 'your spouse’s ') + w;
+}
+
+function renderYou(){
+  const el = document.getElementById('you');
+  if (!el) return;
+  const p = me ? byPid.get(me) : null;
+  el.innerHTML = p
+    ? 'You: <b>' + esc(p.name) + '</b> <span class="pill">' + esc(p.pid) + '</span> ' +
+      '<button class="link" id="clearMe">not me</button>'
+    : '';
+  const c = document.getElementById('clearMe');
+  if (c) c.onclick = () => { setMe(null); if (current) show(current); };
+}
+
+/* ---- screen ---- */
+function personRow(p){
+  return '<div class="hit" data-pid="' + esc(p.pid) + '"><span class="n">' + esc(p.pid) + '</span><span>' + esc(p.name) + '</span>' +
+    (p.sfx? '<span class="m">' + esc(roleName(p.sfx)) + '</span>' : '') + '</div>';
+}
+function firstName(p){ return ((p && p.name) || '').split(' ')[0]; }
+function nameNumberTable(list, mePid){
+  return '<table>' + list.map(x => '<tr class="' + (x.pid === mePid? 'me' : '') + '"><td class="mono">' + esc(x.pid) +
+    '</td><td>' + esc(x.name) + '</td></tr>').join('') + '</table>';
+}
+function bindSearch(){
+  const q = document.getElementById('q');
+  q.oninput = () => {
+    const list = search(q.value, 10);
+    const el = document.getElementById('hits');
+    if (!list.length){ el.innerHTML = q.value.trim()? '<div class="note">Nobody in the data file matches that.</div>' : ''; return; }
+    el.innerHTML = '<div class="hits">' + list.map(personRow).join('') + '</div>';
+    el.querySelectorAll('.hit').forEach(d => d.onclick = () => goto(d.dataset.pid));
+  };
+}
+/* ---- the URL is the current view ----
+   ?p=<number> is the person on screen, &for=child|spouse the number being shown for them.
+   Every move pushes a history entry, so reload keeps your place and Back steps back. */
+let suppressPush = false;
+function viewUrl(pid, forWhat){
+  const q = new URLSearchParams(location.search);
+  q.set('p', pid);
+  forWhat ? q.set('for', forWhat) : q.delete('for');
+  return location.pathname + '?' + q.toString();
+}
+function pushView(pid, forWhat, replace){
+  if (suppressPush) return;
+  const url = viewUrl(pid, forWhat);
+  if (location.pathname + location.search === url) return;
+  try { history[replace ? 'replaceState' : 'pushState']({pid, forWhat}, '', url); } catch(e){}
+}
+// A number in the URL that is not in the data file is someone we just worked out — hold
+// them in memory for this view only. Rebuilding this from the URL on every navigation is
+// what makes Back and Forward give the same answers as the first time round.
+function ensurePerson(pid){
+  const found = byPid.get(pid);
+  if (found) return found;
+  if (!PID_OK.test(pid)) return null;
+  const sp = splitPid(pid);
+  const anchor = byPid.get(sp.core) || byPid.get(sp.core.replace(/\.\d+$/, ''));
+  if (!anchor) return null;
+  provisional.push({pid, core: sp.core, sfx: sp.sfx, name: '(the new person, ' + pid + ')', prov: true});
+  index();
+  return byPid.get(pid);
+}
+function applyUrl(replace){
+  const q = new URLSearchParams(location.search);
+  const pid = q.get('p'), forWhat = q.get('for');
+  if (!pid) return false;
+  if (provisional.length){ provisional = []; index(); }
+  const person = ensurePerson(pid);
+  if (!person){
+    document.getElementById('out').innerHTML =
+      '<div class="note">Nobody in the data file has the number <code>' + esc(pid) + '</code>.</div>';
+    return false;
+  }
+  suppressPush = true;
+  show(person);
+  if (forWhat === 'child' || forWhat === 'spouse') give(forWhat);
+  suppressPush = false;
+  if (replace) pushView(pid, forWhat, true);
+  return true;
+}
+addEventListener('popstate', () => {
+  const q = new URLSearchParams(location.search);
+  if (!q.get('p')){
+    document.getElementById('person').innerHTML = '';
+    document.getElementById('out').innerHTML = '';
+    document.getElementById('q').value = '';
+    current = null;
+    return;
+  }
+  applyUrl(false);
+});
+
+function goto(pid){
+  const target = byPid.get(pid);
+  if (provisional.length && target && !target.prov){ provisional = []; index(); }
+  pushView(pid, null);
+  show(byPid.get(pid));
+}
+function show(p, keepResult){
+  if (!p) return;
+  current = p;
+  document.getElementById('hits').innerHTML = '';
+  if (!keepResult) document.getElementById('out').innerHTML = '';
+  document.getElementById('q').value = p.name;
+  const kids = childrenOf(p.core);
+  // a married-in record shares its core with the member it hangs off, so drop the
+  // person themselves — otherwise a spouse is listed as their own spouse
+  const sps = spousesOf(p.core).filter(s => s.pid !== p.pid);
+  const marriedTo = p.sfx ? byPid.get(p.core) : null;
+  const sibs = p.sfx ? [] : childrenOf(parentCoreOf(p.core));
+  const line = lineage(p.core).filter(l => l.core !== p.core);
+  const rel = me ? relationship(me, p.pid) : '';
+  let h = '<div class="card"><div class="who">' + esc(p.name) + '</div>' +
+    '<div class="mynum">' + esc(p.pid) + '</div>' +
+    (p.sfx? '<div class="dim small">' + esc(roleName(p.sfx)) + ' of ' + esc((byPid.get(p.core)||{}).name || p.core) + '</div>' : '') +
+    (rel === 'this is you' ? '<div class="rel you">This is you</div>'
+      : rel ? '<div class="rel">' + esc(rel.charAt(0).toUpperCase() + rel.slice(1)) + '</div>'
+      : me ? '<div class="rel none">No relationship I can work out from the numbers</div>' : '') +
+    // once you have said who you are, the button is only offered on your own card
+    (!me ? '<div class="btns noprint" style="margin-top:12px"><button class="ghost" id="meBtn">This is me</button></div>'
+     : me === p.pid ? '<div class="btns noprint" style="margin-top:12px"><button class="ghost" id="meBtn">This is not me</button></div>'
+     : '') +
+    '<h3>Give me the number for</h3><div class="btns" style="margin-top:0">' +
+      '<button class="big" data-do="spouse">Their spouse</button>' +
+      '<button class="big" data-do="child">Their next child</button>' +
+    '</div>';
+  if (marriedTo) h += '<h3>Married to</h3>' + personRow(marriedTo);
+  if (sps.length) h += '<h3>' + (marriedTo ? 'Also listed at this number' : 'Spouse listed') + '</h3>' + sps.map(personRow).join('');
+  if (kids.length) h += '<h3>Children</h3>' + nameNumberTable(kids);
+  if (sibs.length > 1) h += '<h3>Brothers and sisters, in order</h3>' + nameNumberTable(sibs, p.pid);
+  // on a married-in person's card this is the partner's descent, not theirs — say so
+  const lineHead = marriedTo ? esc(firstName(marriedTo)) + ' comes down from' : 'Comes down from';
+  if (line.length) h += '<h3>' + lineHead + '</h3><ul class="chain">' + line.map(l => '<li><span class="n">' + esc(l.core) +
+    '</span><span>' + (l.person? esc(l.person.name) : '<span class="dim">not listed</span>') + '</span></li>').join('') + '</ul>';
+  h += '</div>';
+  const el = document.getElementById('person');
+  el.innerHTML = h;
+  el.querySelectorAll('.hit').forEach(d => d.onclick = () => goto(d.dataset.pid));
+  el.querySelectorAll('button[data-do]').forEach(b => b.onclick = () => give(b.dataset.do));
+  const mb = document.getElementById('meBtn');
+  if (mb) mb.onclick = () => { setMe(me === p.pid ? null : p.pid); show(p); };
+}
+function give(kind){
+  const p = current;
+  const res = kind === 'spouse' ? numberForSpouse(p.pid) : numberForChild(p.pid);
+  const out = document.getElementById('out');
+  if (res.error){ out.innerHTML = '<div class="note err">' + esc(res.error) + '</div>'; window.scrollTo({top:0, behavior:'smooth'}); return; }
+  let h = '<div class="result"><div class="lab">' +
+    (kind === 'spouse' ? 'whoever marries ' + esc(p.name) : 'next child of ' + esc(res.anchor.name)) +
+    '</div><div class="big">' + esc(res.pid) + '</div>' +
+    '<div class="btns" style="margin-top:12px">' +
+      '<button class="ghost" data-next="child">Then their child →</button>' +
+      (kind === 'spouse' ? '' : '<button class="ghost" data-next="spouse">Then their spouse →</button>') +
+    '</div></div>';
+  (res.notes||[]).forEach(n => h += '<div class="note">' + esc(n) + '</div>');
+  if (res.siblings && res.siblings.length)
+    h += '<div class="card"><h3 style="margin-top:0">Where it slots in</h3>' +
+      nameNumberTable(res.siblings.concat([{pid:res.pid, name:'← the new one'}]), res.pid) + '</div>';
+  out.innerHTML = h;
+  out.querySelectorAll('button[data-next]').forEach(b => b.onclick = () => stepDown(res.pid, b.dataset.next));
+  pushView(p.pid, kind);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function stepDown(pid, nextKind){
+  ensurePerson(pid);
+  current = byPid.get(pid);
+  suppressPush = true;
+  give(nextKind);
+  show(current, true);
+  suppressPush = false;
+  pushView(pid, nextKind);
+}
+
+/* ---- keep the page honest ----
+   GitHub Pages serves HTML with a 10 minute cache, so a returning visitor can sit on
+   an old copy after an update. The build stamp below is regenerated on every deploy;
+   version.txt on the server holds the current one. If they differ, reload once. */
+(function(){
+  const stamp = (document.querySelector('meta[name="build"]') || {}).content;
+  if (!stamp || location.protocol === 'file:') return;
+  fetch('version.txt?cb=' + Date.now(), {cache: 'no-store'})
+    .then(r => r.ok ? r.text() : null)
+    .then(latest => {
+      if (!latest) return;
+      latest = latest.trim();
+      if (!latest || latest === stamp) return;
+      if (sessionStorage.getItem('reloadedFor') === latest) return;
+      sessionStorage.setItem('reloadedFor', latest);
+      const q = new URLSearchParams(location.search);
+      q.set('b', latest);
+      location.replace(location.pathname + '?' + q.toString());
+    })
+    .catch(() => {});
+})();
+
+/* ---- start ---- */
+bindSearch();
+const SUPA_URL = 'https://ahomwnlimuxinttwrikr.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFob213bmxpbXV4aW50dHdyaWtyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2NjI5MTUsImV4cCI6MjA4OTIzODkxNX0.B5y9pilGpPM2xxkC30nZfJhUKOPFI8ELSZjbYF5HNeM';
+const sbc = supabase.createClient(SUPA_URL, SUPA_KEY);
+const asEmail = v => { v = (v || '').trim().toLowerCase(); return v && !v.includes('@') ? v + '@guedalia.com' : v; };
+async function loadFamily(){
+  const { data, error } = await sbc.from('bendheim_data').select('data').eq('id', 1).maybeSingle();
+  document.getElementById('login').style.display = 'none';
+  if (error || !data){ showLoadHelp([error ? error.message : 'This account cannot see the family list.']); return; }
+  boot(data.data);
+  applyUrl(true);
+}
+async function startApp(){
+  const { data: { session } } = await sbc.auth.getSession();
+  if (session) return loadFamily();
+  const msg = document.getElementById('loginMsg'), go = document.getElementById('go');
+  document.getElementById('login').style.display = '';
+  document.getElementById('loginForm').onsubmit = async e => {
+    e.preventDefault();
+    const u = document.getElementById('em').value, p = document.getElementById('pw').value;
+    if (!u.trim() || !p){ msg.textContent = 'Enter your username and password.'; return; }
+    go.disabled = true; msg.textContent = '';
+    const { error } = await sbc.auth.signInWithPassword({ email: asEmail(u), password: p });
+    if (error){ go.disabled = false; msg.textContent = error.message; return; }
+    loadFamily();
+  };
+  document.getElementById('em').focus();
+}
+startApp();
+</script>
+</body>
+</html>
